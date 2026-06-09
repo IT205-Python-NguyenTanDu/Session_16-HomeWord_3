@@ -1,0 +1,141 @@
+===========================================================
+   PHÂN TÍCH VÀ THIẾT KẾ GIẢI PHÁP
+   HỆ THỐNG QUẢN LÝ BỆNH NHÂN NỘI TRÚ RIKKEI HOSPITAL
+===========================================================
+
+
+PHẦN 1 — PHÂN TÍCH INPUT/OUTPUT TỪNG HÀM
+------------------------------------------
+
+1. validate_gender(gender_input)
+   - Mục đích  : Kiểm tra tính hợp lệ của chuỗi giới tính nhập vào.
+   - Input     : gender_input (String) — chuỗi giới tính thô từ bàn phím
+                 Ví dụ: " Nam ", "nu", "Không rõ"
+   - Xử lý    : Gọi .strip() để xóa khoảng trắng, .lower() để về chữ
+                 thường, so sánh với "nam" hoặc "nu".
+   - Output    : True  — nếu hợp lệ ("nam" hoặc "nu")
+                 False — nếu không hợp lệ
+   - Return    : bool
+
+
+2. find_patient_index(patient_list, patient_id)
+   - Mục đích  : Tìm vị trí (index) của bệnh nhân trong danh sách dựa
+                 theo mã BN.
+   - Input     : patient_list (List of Lists) — danh sách toàn bộ BN
+                 patient_id   (String)        — mã BN cần tìm
+   - Xử lý    : Lặp qua patient_list, so sánh patient_id.strip().upper()
+                 với phần tử index 0 của từng list con.
+   - Output    : index (int) >= 0 nếu tìm thấy
+                 -1 (int)        nếu không tìm thấy
+   - Return    : int
+
+
+3. display_patients(patient_list)
+   - Mục đích  : In ra toàn bộ danh sách bệnh nhân đang điều trị.
+   - Input     : patient_list (List of Lists)
+   - Xử lý    : Kiểm tra độ dài list. Nếu rỗng → thông báo. Nếu có
+                 dữ liệu → lặp và in từng bệnh nhân theo định dạng.
+   - Output    : In ra màn hình, không trả về giá trị
+   - Return    : None
+
+
+4. add_patient(patient_list)
+   - Mục đích  : Tiếp nhận bệnh nhân mới, chuẩn hóa dữ liệu, thêm
+                 vào danh sách.
+   - Input     : patient_list (List of Lists) — truyền tham chiếu
+   - Xử lý    :
+       + Nhập mã BN → .strip().upper() → kiểm tra rỗng → kiểm tra trùng
+         (gọi find_patient_index)
+       + Nhập tên   → .strip().title() → kiểm tra rỗng
+       + Nhập giới tính → vòng lặp while gọi validate_gender đến khi hợp lệ
+         → .strip().title() để lưu ("Nam" / "Nu")
+       + Nhập chẩn đoán → .strip().capitalize() → kiểm tra rỗng
+       + Gói 4 thông tin thành list con → .append() vào patient_list
+   - Output    : In thông báo thành công hoặc lỗi, không trả về giá trị
+   - Return    : None
+
+
+5. update_diagnosis(patient_list)
+   - Mục đích  : Cập nhật chẩn đoán bệnh của một bệnh nhân theo mã BN.
+   - Input     : patient_list (List of Lists) — truyền tham chiếu
+   - Xử lý    :
+       + Nhập mã BN → .strip().upper() → kiểm tra rỗng
+       + Gọi find_patient_index để lấy index
+       + Nếu index == -1 → thông báo không tìm thấy
+       + Nếu tìm thấy → hiển thị thông tin BN → nhập chẩn đoán mới
+         → .strip().capitalize() → kiểm tra rỗng
+       + Gán patient_list[index][3] = chẩn đoán mới
+   - Output    : In thông báo, không trả về giá trị
+   - Return    : None
+
+
+6. search_by_disease(patient_list)
+   - Mục đích  : Tìm kiếm và thống kê bệnh nhân theo từ khóa tên bệnh.
+   - Input     : patient_list (List of Lists)
+   - Xử lý    :
+       + Nhập từ khóa → .strip() → kiểm tra rỗng
+       + Lặp qua patient_list, dùng keyword.lower() in
+         patient[3].lower() để so sánh không phân biệt hoa/thường
+       + Đếm số lượng kết quả tìm được
+   - Output    : In danh sách kết quả và tổng số lượng
+   - Return    : None
+
+
+===========================================================
+PHẦN 2 — ĐỀ XUẤT GIẢI PHÁP
+------------------------------------------
+
+A. Chuỗi (String) và Mảng (List) tương tác như thế nào?
+
+    Mỗi bệnh nhân được lưu dưới dạng một List con gồm 4 String:
+        ["BN001", "Nguyen Van A", "Nam", "Viem Phoi"]
+         index 0     index 1     index 2   index 3
+
+    Các String bên trong List là BẤT BIẾN (Immutable). Khi cần cập
+    nhật chẩn đoán, không thể sửa trực tiếp chuỗi mà phải GÁN LẠI
+    toàn bộ phần tử tại vị trí index đó:
+        patient_list[index][3] = chẩn_doan_moi    (ĐÚNG)
+        patient_list[index][3].replace(...)        (SAI — bị bỏ đi)
+
+    Các hàm xử lý chuỗi được dùng theo từng mục đích:
+        .strip()      — xóa khoảng trắng 2 đầu (dùng mọi nơi trước xử lý)
+        .upper()      — viết hoa toàn bộ (dùng cho mã BN)
+        .title()      — viết hoa đầu mỗi từ (dùng cho tên BN, giới tính)
+        .capitalize() — viết hoa chữ đầu câu (dùng cho chẩn đoán bệnh)
+        .lower()      — chuyển về chữ thường (dùng để so sánh/tìm kiếm)
+
+
+B. Truyền patient_list vào hàm là tham chiếu hay giá trị?
+
+    Là TRUYỀN THAM CHIẾU (pass by reference / object reference).
+
+    Trong Python, List là kiểu dữ liệu có thể thay đổi (Mutable).
+    Khi truyền patient_list vào hàm, Python không sao chép toàn bộ
+    danh sách mà chỉ truyền địa chỉ vùng nhớ của list đó. Vì vậy:
+
+        - Khi hàm add_patient gọi patient_list.append(...), bệnh nhân
+          mới được thêm thẳng vào danh sách gốc bên ngoài hàm.
+        - Khi hàm update_diagnosis gán patient_list[index][3] = ...,
+          dữ liệu gốc cũng được cập nhật trực tiếp.
+
+    Đây chính là lý do các hàm KHÔNG cần return patient_list — mọi
+    thay đổi đều tự động phản ánh lên danh sách gốc.
+
+
+C. Sơ đồ luồng chương trình chính (Main Flow)
+
+    Khởi tạo patients (danh sách gốc)
+            |
+            v
+    while True:
+        Hiển thị menu
+        Nhập lựa chọn
+            |
+            |-- "1" --> display_patients(patients)
+            |-- "2" --> add_patient(patients)
+            |-- "3" --> update_diagnosis(patients)
+            |-- "4" --> search_by_disease(patients)
+            |-- "5" --> In lời cảm ơn → break
+            |-- khác --> Thông báo lựa chọn không hợp lệ
+
+===========================================================
